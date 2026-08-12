@@ -1,0 +1,14 @@
+{
+  "target_notice_id": "2b927753a4d2479a8dc6e209a20d577b",
+  "target_solicitation_number": "36C25626Q1008",
+  "target_type_code": "k",
+  "target_department": "VETERANS AFFAIRS, DEPARTMENT OF",
+  "target_naics_primary": "611420",
+  "captured_from": "https://sam.gov/api/prod/sgs/v1/search/ + https://sam.gov/api/prod/opps/v2/opportunities/",
+  "captured_at_utc": "2026-08-12T17:36:43.262115+00:00",
+  "capture_method": "anonymous HTTP GET, Accept: application/hal+json",
+  "files": [
+    "search_probe.json",
+    "opportunity.json"
+  ]
+}
