@@ -37,8 +37,7 @@ The code is the doc.
 Available interaction skills:
 - `interaction-skills/glance/` — the verification primitive. Read first.
 
-Available domain skills:
-- `adem/` · `dhs/` · `edgar/` · `faers/` · `gfw/` · `snapshot-serengeti/` · `soccernet/` · `tess/` · `usaspending/` · `uspto/` · `vesuvius/` · `ztf/`
+Available domain skills: `ls domain-skills/`. The folder is the list: the skills the repo ships plus any written on this machine.
 
 ## Tool call shape
 
@@ -106,6 +105,8 @@ Only if you start struggling with a specific primitive while shaping data, look 
 - `plan/`
 - `reflect/`
 
+Contract fixtures for single substrate primitives: `centrality/`, `conformal/`, `crs-align/`, `graph-build/`, `late-interaction/`, `vector-index/`.
+
 Useful commands:
 
 ```bash
@@ -113,11 +114,13 @@ rg --files domain-skills
 rg -n "tess|fits|toi-700" domain-skills
 ```
 
-## Always contribute back
+## Always write it down
 
-**If you learned anything non-obvious about a dataset, capture path, or predicate anchor, open a PR to `domain-skills/<domain>/` before you finish. Default to contributing.** The harness gets better only because agents file what they learn. If figuring something out cost you a few steps, the next run should not pay the same tax.
+**If you learned anything non-obvious about a dataset, capture path, or predicate anchor, write it into `domain-skills/<domain>/` before you finish. Default to writing it down.** The harness gets better only because agents file what they learn. If figuring something out cost you a few steps, the next run should not pay the same tax.
 
-Examples of what's worth a PR:
+A skill folder stays on this machine until it is promoted: git ignores every skill that `.gitignore` does not name. Publishing is a separate step that the user asks for. It runs through `dh publish-check <skill>` and the rules in `CONTRIBUTING.md` (source terms, no living people, no secrets, honest status, small fixtures).
+
+Examples of what's worth writing down:
 
 - A **public API** the dataset publishes (REST endpoint, bulk-download URL, query shape, auth) — often 10× faster than scraping and easier to validate.
 - A **canonical record shape** that beats the raw response — what fields are stable identifiers vs. drift-prone, what nesting flattens cleanly.
@@ -142,7 +145,7 @@ The *durable* shape of the dataset — the map, not the diary. Focus on what the
 
 - **Run narration** or step-by-step of the specific task you just did.
 - **Skill-derived booleans as primary predicates.** A predicate that just checks "this skill said true" tests nothing — predicates encode external/analytical truth, not skill output. Skill-derived booleans are belt-and-suspenders only.
-- **Secrets, API keys, session tokens, or user-specific data.** `domain-skills/` is shared and public.
+- **Secrets, API keys, session tokens, passwords or account names, in any skill, promoted or not.** A skill may be promoted later, and a password in a doc is a leak from the day it is written. Credentials belong in `.env` or a secret store.
 
 ## What actually works
 

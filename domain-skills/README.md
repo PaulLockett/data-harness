@@ -15,4 +15,11 @@ mirror), and analytical surface (identity validation, schema conformance,
 content provenance). The set: ADEM, TESS, FAERS, USAspending, ZTF, Vesuvius,
 GFW, USPTO, EDGAR, SoccerNet, DHS, Snapshot Serengeti.
 
+`plaid` is the one domain that runs on your own API keys rather than public
+data; its fixture is synthetic Plaid Sandbox data.
+
 Copy `_template/` to start a new domain. `dh check-skill <skill>` is the gate.
+
+A new folder here is private: git ignores every skill that the root
+`.gitignore` does not name. `dh publish-check <skill>` and
+[CONTRIBUTING.md](../CONTRIBUTING.md) are the gate for promoting one.

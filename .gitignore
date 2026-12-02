@@ -9,3 +9,55 @@ __pycache__/
 *.egg-info/
 .env
 .env.local
+.DS_Store
+
+# Skills are private until promoted.
+#
+# The agent writes skills while it works, next to raw captures, notes on how
+# you log in, and paths on your machine. So git ignores every folder under
+# domain-skills/ and interaction-skills/ that is not named below, and
+# `git add .` cannot publish a skill by accident. To promote one, pass the
+# gate in CONTRIBUTING.md (`dh publish-check <skill>`), then add its line.
+/domain-skills/*
+!/domain-skills/README.md
+!/domain-skills/_template/
+!/domain-skills/adem/
+!/domain-skills/dhs/
+!/domain-skills/edgar/
+!/domain-skills/faers/
+!/domain-skills/gfw/
+!/domain-skills/plaid/
+!/domain-skills/snapshot-serengeti/
+!/domain-skills/soccernet/
+!/domain-skills/tess/
+!/domain-skills/usaspending/
+!/domain-skills/uspto/
+!/domain-skills/vesuvius/
+!/domain-skills/ztf/
+
+/interaction-skills/*
+!/interaction-skills/README.md
+!/interaction-skills/assert/
+!/interaction-skills/calibrate/
+!/interaction-skills/centrality/
+!/interaction-skills/conformal/
+!/interaction-skills/correct/
+!/interaction-skills/crs-align/
+!/interaction-skills/disaggregate/
+!/interaction-skills/distribution/
+!/interaction-skills/drift/
+!/interaction-skills/glance/
+!/interaction-skills/grain/
+!/interaction-skills/graph-build/
+!/interaction-skills/join/
+!/interaction-skills/late-interaction/
+!/interaction-skills/leakage/
+!/interaction-skills/overfit-one-batch/
+!/interaction-skills/placebo/
+!/interaction-skills/plan/
+!/interaction-skills/reflect/
+!/interaction-skills/saturation/
+!/interaction-skills/schema/
+!/interaction-skills/split/
+!/interaction-skills/uncertainty/
+!/interaction-skills/vector-index/

@@ -1,7 +1,7 @@
 """dh — data-harness CLI. Reads Python from stdin, exec's it with helpers preloaded.
 
 Self-maintenance: --doctor, --setup, --update [-y].
-Subcommands: check-skill, caps, models — dispatch to their own modules.
+Subcommands: check-skill, publish-check, caps, models — dispatch to their own modules.
 """
 import sys
 
@@ -32,6 +32,7 @@ Self-maintenance:
 
 Subcommands:
   dh check-skill <path>          run skill against its fixtures (predicate-first)
+  dh publish-check <path>        gate a local skill before it goes in the public repo
   dh caps [--dry-run-resolve P]  print Capabilities snapshot; pre-flight a skill plan
   dh models <action>             pull | list | clear | which
 """
@@ -61,6 +62,9 @@ def main():
     if cmd == "check-skill":
         from check_skill import main as ck_main
         sys.exit(ck_main(args[1:]))
+    if cmd == "publish-check":
+        from publish_check import main as pc_main
+        sys.exit(pc_main(args[1:]))
     if cmd == "caps":
         from capabilities_cli import main as caps_main
         sys.exit(caps_main(args[1:]))

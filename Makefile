@@ -1,10 +1,11 @@
-.PHONY: help smoke check-all-skills caps models models-small models-clear
+.PHONY: help smoke check-all-skills publish-check caps models models-small models-clear
 .DEFAULT_GOAL := help
 
 help:
 	@echo "data-harness make targets:"
 	@echo "  make smoke              one-liner sanity check (glance(load(...)))"
 	@echo "  make check-all-skills   run dh check-skill against every fixture"
+	@echo "  make publish-check      run dh publish-check against every promoted skill"
 	@echo "  make caps               print Capabilities snapshot"
 	@echo "  make models             pull all model weights declared by retained-weights.toml"
 	@echo "  make models-small       pull only the small/embedder weights"
@@ -20,6 +21,10 @@ check-all-skills:
 	    uv run --no-sync python run.py check-skill "$$skill" || exit 1 ; \
 	  fi ; \
 	done
+
+# Promoted skills are the ones git tracks; `_template` is a scaffold, not a skill.
+publish-check:
+	@uv run --no-sync python publish_check.py --all
 
 caps:
 	@uv run --no-sync python run.py caps
