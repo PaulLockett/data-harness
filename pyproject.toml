@@ -47,6 +47,7 @@ dependencies = [
     "ome-zarr",
     "fastavro",
     "scenedetect",
+    "dbfread>=2.0.7",
 
     # Foundation models — hosted clients (small SDKs)
     "anthropic",

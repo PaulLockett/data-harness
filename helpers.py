@@ -545,8 +545,41 @@ def rerank(query_str: str, docs, **opts):
 
 # ─── Tier 5: math / optimization (re-exports + helpers) ─────────────────────
 
-def conformal(scores, alpha: float = 0.1):
-    raise NotImplementedError("conformal: implement when first quantify skill needs it")
+def conformal(scores, alpha: float = 0.1, test_scores=None) -> dict:
+    """Split-conformal prediction: the conformal quantile + coverage report.
+
+    `scores` are calibration nonconformity scores (higher = more
+    nonconforming — an absolute residual, or 1 − p̂ of the true class).
+    Returns `q_hat`: a new point whose nonconformity score is ≤ q_hat is
+    admitted to the prediction set. Under exchangeability of calibration
+    and test points this yields marginal coverage in
+    [1 − alpha, 1 − alpha + 1/(n+1)] — Vovk's finite-sample guarantee
+    (Vovk, Gammerman & Shafer 2005; Angelopoulos & Bates 2023). Pass
+    `test_scores` to also measure empirical coverage on a held-out set.
+    """
+    import math
+    s = sorted(float(x) for x in scores)
+    n = len(s)
+    if n == 0:
+        raise ValueError("conformal: need at least one calibration score")
+    if not 0.0 < alpha < 1.0:
+        raise ValueError(f"conformal: alpha must be in (0,1), got {alpha}")
+    k = math.ceil((n + 1) * (1.0 - alpha))
+    q_hat = s[k - 1] if k <= n else math.inf
+    out = {
+        "alpha": float(alpha),
+        "n": n,
+        "k": k,
+        "q_hat": q_hat,
+        "coverage_target": 1.0 - alpha,
+        "coverage_upper": min(1.0, 1.0 - alpha + 1.0 / (n + 1)),
+    }
+    if test_scores is not None:
+        t = [float(x) for x in test_scores]
+        out["n_test"] = len(t)
+        out["empirical_coverage"] = (sum(x <= q_hat for x in t) / len(t)
+                                     if t else None)
+    return out
 
 
 # ─── Tier 6: orchestration ──────────────────────────────────────────────────
@@ -643,34 +676,146 @@ def geo_load(path):
     return gpd.read_file(str(path))
 
 
-def crs_align(*args, **kw):
-    raise NotImplementedError("crs_align: implement for GFW domain")
+def crs_align(points, src_crs, dst_crs) -> list:
+    """Reproject (lon, lat)-style coordinate pairs from one CRS to another.
+
+    `points` — an iterable of (x, y) pairs. `src_crs` / `dst_crs` — any
+    pyproj-accepted CRS spec (an EPSG code like 4326, an "EPSG:3857"
+    string, a WKT/proj string). Returns a list of reprojected (x, y)
+    pairs. `always_xy=True` forces (lon, lat) ordering regardless of a
+    CRS's native axis order — the most common CRS bug, designed out.
+    Use it to put every place on one frame before distances or paths
+    between them are computed.
+    """
+    from pyproj import Transformer
+    tr = Transformer.from_crs(src_crs, dst_crs, always_xy=True)
+    return [tuple(tr.transform(float(x), float(y))) for x, y in points]
 
 
 # ─── Tier 8: graph — stubbed for v0 ─────────────────────────────────────────
 
-def graph_build(edges):
+def graph_build(edges, *, directed: bool = True):
+    """Build a typed, weighted, provenanced graph from an edge list.
+
+    Each edge may be a 2-tuple (u, v), a 3-tuple (u, v, attrs), or a dict
+    with keys src/dst (or u/v) plus any edge attributes — type, weight,
+    provenance, confidence, anything. Returns a MultiDiGraph (directed,
+    the default) or MultiGraph: parallel edges between one node pair are
+    preserved, which kinship and linkage graphs need — two people can
+    stand in more than one typed relation at once.
+    """
     import networkx as nx
-    g = nx.Graph()
-    g.add_edges_from(edges)
+    g = nx.MultiDiGraph() if directed else nx.MultiGraph()
+    for e in edges:
+        if isinstance(e, dict):
+            d = dict(e)
+            u = d.pop("src", d.pop("u", None))
+            v = d.pop("dst", d.pop("v", None))
+            if u is None or v is None:
+                raise ValueError(f"graph_build: edge needs src/dst (or u/v): {e}")
+            g.add_edge(u, v, **d)
+        elif len(e) == 3:
+            u, v, attrs = e
+            g.add_edge(u, v, **(attrs or {}))
+        else:
+            u, v = e
+            g.add_edge(u, v)
     return g
 
 
-def centrality(g, kind: str = "degree"):
-    raise NotImplementedError("centrality: implement for USAspending domain")
+def centrality(g, kind: str = "degree") -> dict:
+    """Node centrality on a graph. `kind` ∈ {degree, betweenness,
+    closeness, eigenvector, pagerank}. Returns {node: score}.
+
+    Finds the structurally load-bearing nodes in a network — and the
+    fragile single-edge bridges (high betweenness, low redundancy)
+    where a review hour is best spent.
+    """
+    import networkx as nx
+    fns = {
+        "degree": nx.degree_centrality,
+        "betweenness": nx.betweenness_centrality,
+        "closeness": nx.closeness_centrality,
+        "eigenvector": lambda x: nx.eigenvector_centrality(x, max_iter=1000),
+        "pagerank": nx.pagerank,
+    }
+    if kind not in fns:
+        raise ValueError(f"centrality: unknown kind {kind!r}; use {sorted(fns)}")
+    return dict(fns[kind](g))
 
 
 # ─── Tier 9: vector ─────────────────────────────────────────────────────────
 
+class _ANNIndex:
+    """Cosine-similarity nearest-neighbour index over L2-normalized
+    vectors. Built by vector_index(); .query(queries, k) returns
+    (similarities, indices) for the k nearest. Exact numpy for the Flat
+    kind, hnswlib for the HNSW family — no faiss, so no macOS
+    OpenMP-duplicate instability on the check-skill path."""
+    __slots__ = ("kind", "dim", "n", "_mode", "_store", "_np")
+
+    def __init__(self, kind, dim, n, mode, store, np):
+        self.kind, self.dim, self.n = kind, dim, n
+        self._mode, self._store, self._np = mode, store, np
+
+    def query(self, queries, k: int = 5):
+        np = self._np
+        q = np.asarray(queries, dtype="float32")
+        if q.ndim == 1:
+            q = q.reshape(1, -1)
+        q = (q / np.clip(np.linalg.norm(q, axis=1, keepdims=True), 1e-12, None)).astype("float32")
+        k = min(k, self.n)
+        if self._mode == "flat":
+            sims = q @ self._store.T
+            idx = np.argsort(-sims, axis=1)[:, :k]
+            rows = np.arange(q.shape[0])[:, None]
+            return sims[rows, idx], idx
+        labels, dists = self._store.knn_query(q, k=k)
+        return 1.0 - dists, labels
+
+
 def vector_index(vectors, *, kind: Optional[str] = None):
+    """Approximate-nearest-neighbour index over embedding vectors, cosine
+    similarity. `kind` auto-picks via vector_index_kind() — exact (Flat)
+    for small corpora, hnswlib HNSW upward. Returns an _ANNIndex whose
+    .query(queries, k) gives the k nearest by cosine similarity.
+
+    The typical use is the blocking pass in record linkage: scoring
+    every candidate pair directly is infeasible, so the index narrows
+    each record to its nearest handful.
+    """
+    import numpy as np
+    v = np.asarray(vectors, dtype="float32")
+    if v.ndim != 2:
+        raise ValueError(f"vector_index: expected 2-D vectors, got shape {v.shape}")
+    n, dim = int(v.shape[0]), int(v.shape[1])
     if kind is None:
-        c = caps()
-        n = len(vectors) if hasattr(vectors, "__len__") else 0
-        dim = len(vectors[0]) if n else 0
-        kind = vector_index_kind(n, dim, c)
-    raise NotImplementedError(
-        f"vector_index({kind=}): implement when first retrieval skill needs it"
-    )
+        kind = vector_index_kind(n, dim, caps())
+    v = (v / np.clip(np.linalg.norm(v, axis=1, keepdims=True), 1e-12, None)).astype("float32")
+    if kind == "Flat":
+        return _ANNIndex(kind, dim, n, "flat", v, np)
+    import hnswlib
+    ix = hnswlib.Index(space="cosine", dim=dim)
+    ix.init_index(max_elements=n, ef_construction=200, M=32)
+    ix.add_items(v, np.arange(n))
+    ix.set_ef(max(64, 2 * 32))
+    return _ANNIndex(kind, dim, n, "hnsw", ix, np)
+
+
+def maxsim(query_mv, doc_mv) -> float:
+    """ColBERT-style late-interaction score: for each query token, the
+    maximum similarity to any document token, summed over query tokens.
+    `query_mv` / `doc_mv` are (n_tokens, dim) arrays of L2-normalized
+    token embeddings. score = Σ_i max_j (q_i · d_j) — Khattab & Zaharia,
+    "ColBERT" (SIGIR 2020). Late interaction keeps every token distinct,
+    so a record matches on its discriminative tokens — a rare surname,
+    an enslaver — independently of the rest, which is what short, noisy
+    historical records need. Pairs with the `embed_late` primitive.
+    """
+    import numpy as np
+    q = np.asarray(query_mv, dtype="float32")
+    d = np.asarray(doc_mv, dtype="float32")
+    return float((q @ d.T).max(axis=1).sum())
 
 
 # ─── Tier 10: streaming — stubbed for v0 ────────────────────────────────────
