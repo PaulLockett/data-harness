@@ -1,0 +1,7 @@
+[
+  {"src": "m01", "dst": "c01", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0307"},
+  {"src": "m01", "dst": "c02", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0307"},
+  {"src": "m01", "dst": "c03", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0307"},
+  {"src": "m01", "dst": "c04", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0307"},
+  {"src": "m01", "dst": "c05", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0307"}
+]

@@ -1,0 +1,10 @@
+[
+  {"src": "p001", "dst": "p002", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0142", "confidence": 0.95},
+  {"src": "p001", "dst": "p003", "type": "mother", "weight": 1.0, "provenance": "manifest:M-0142", "confidence": 0.95},
+  {"src": "p002", "dst": "p003", "type": "sibling", "weight": 0.8, "provenance": "inferred:co-manifest", "confidence": 0.70},
+  {"src": "p002", "dst": "p003", "type": "same-manifest", "weight": 1.0, "provenance": "manifest:M-0142", "confidence": 0.95},
+  {"src": "p004", "dst": "p001", "type": "spouse", "weight": 1.0, "provenance": "record:affectionate-terms", "confidence": 0.85},
+  {"src": "p005", "dst": "p001", "type": "enslaver-of", "weight": 1.0, "provenance": "manifest:M-0142", "confidence": 0.95},
+  {"src": "p005", "dst": "p002", "type": "enslaver-of", "weight": 1.0, "provenance": "manifest:M-0142", "confidence": 0.95},
+  {"src": "p004", "dst": "p006", "type": "traveled-with", "weight": 0.6, "provenance": "inferred:co-manifest", "confidence": 0.60}
+]

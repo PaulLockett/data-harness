@@ -1,0 +1,7 @@
+[
+  {"id": "origin", "lon": 0.0, "lat": 0.0},
+  {"id": "antimeridian-eq", "lon": 180.0, "lat": 0.0},
+  {"id": "new-orleans", "lon": -90.0715, "lat": 29.9511},
+  {"id": "charleston", "lon": -79.9311, "lat": 32.7765},
+  {"id": "richmond", "lon": -77.4360, "lat": 37.5407}
+]

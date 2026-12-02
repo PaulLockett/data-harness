@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["alpha", "n", "k", "q_hat", "coverage_target", "coverage_upper", "n_test", "empirical_coverage"]},
+    {"path": "$.alpha", "type": "float", "in_set": [0.1]},
+    {"path": "$.n", "type": "int", "in_set": [1000]},
+    {"path": "$.k", "type": "int", "in_set": [901]},
+    {"path": "$.q_hat", "type": "float", "in_range": [1.55, 1.75]},
+    {"path": "$.coverage_target", "type": "float", "in_range": [0.8999, 0.9001]},
+    {"path": "$.coverage_upper", "type": "float", "in_range": [0.9009, 0.9011]},
+    {"path": "$.n_test", "type": "int", "in_set": [5000]},
+    {"path": "$.empirical_coverage", "type": "float", "in_range": [0.87, 0.93]}
+  ]
+}

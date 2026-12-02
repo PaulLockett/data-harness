@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["n_nodes", "n_edges", "kinds", "top_degree_node", "top_degree_score", "top_betweenness_node", "top_betweenness_score", "top_closeness_node", "top_closeness_score", "min_degree_score", "degree"]},
+    {"path": "$.n_nodes", "type": "int", "in_set": [6]},
+    {"path": "$.n_edges", "type": "int", "in_set": [5]},
+    {"path": "$.kinds[*]", "type": "string", "for_all": true, "in_set": ["degree", "betweenness", "closeness", "eigenvector", "pagerank"]},
+    {"path": "$.top_degree_node", "type": "string", "in_set": ["m01"]},
+    {"path": "$.top_degree_score", "type": "float", "in_range": [0.999, 1.001]},
+    {"path": "$.top_betweenness_node", "type": "string", "in_set": ["m01"]},
+    {"path": "$.top_betweenness_score", "type": "float", "in_range": [0.999, 1.001]},
+    {"path": "$.top_closeness_node", "type": "string", "in_set": ["m01"]},
+    {"path": "$.top_closeness_score", "type": "float", "in_range": [0.999, 1.001]},
+    {"path": "$.min_degree_score", "type": "float", "in_range": [0.199, 0.201]}
+  ]
+}

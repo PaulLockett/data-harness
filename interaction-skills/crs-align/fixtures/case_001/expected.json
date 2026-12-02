@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["n_points", "src_crs", "dst_crs", "projected", "origin_x", "origin_y", "antimeridian_x", "max_roundtrip_error_deg", "y_increases_with_latitude"]},
+    {"path": "$.n_points", "type": "int", "in_set": [5]},
+    {"path": "$.src_crs", "type": "string", "in_set": ["EPSG:4326"]},
+    {"path": "$.dst_crs", "type": "string", "in_set": ["EPSG:3857"]},
+    {"path": "$.origin_x", "type": "float", "in_range": [-0.001, 0.001]},
+    {"path": "$.origin_y", "type": "float", "in_range": [-0.001, 0.001]},
+    {"path": "$.antimeridian_x", "type": "float", "in_range": [20037508.0, 20037509.0]},
+    {"path": "$.max_roundtrip_error_deg", "type": "float", "in_range": [0.0, 0.000001]},
+    {"path": "$.y_increases_with_latitude", "type": "bool", "in_set": [true]},
+    {"path": "$.projected", "type": "object", "key_set_includes": ["origin", "antimeridian-eq", "new-orleans", "charleston", "richmond"]}
+  ]
+}

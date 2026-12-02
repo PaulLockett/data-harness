@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["graph_type", "directed", "is_multigraph", "n_nodes", "n_edges", "edge_types", "n_typed_edges", "n_provenanced_edges", "total_weight", "n_parallel_pairs", "self_loops"]},
+    {"path": "$.graph_type", "type": "string", "in_set": ["MultiDiGraph"]},
+    {"path": "$.directed", "type": "bool", "in_set": [true]},
+    {"path": "$.is_multigraph", "type": "bool", "in_set": [true]},
+    {"path": "$.n_nodes", "type": "int", "in_set": [6]},
+    {"path": "$.n_edges", "type": "int", "in_set": [8]},
+    {"path": "$.edge_types", "type": "list", "min_size": 6, "max_size": 6},
+    {"path": "$.edge_types[*]", "type": "string", "for_all": true, "in_set": ["mother", "father", "child", "sibling", "spouse", "kin-unspecified", "enslaved-by", "enslaver-of", "same-manifest", "same-household", "traveled-with"]},
+    {"path": "$.n_typed_edges", "type": "int", "in_set": [8]},
+    {"path": "$.n_provenanced_edges", "type": "int", "in_set": [8]},
+    {"path": "$.total_weight", "type": "float", "in_range": [7.39, 7.41]},
+    {"path": "$.n_parallel_pairs", "type": "int", "in_set": [1]},
+    {"path": "$.self_loops", "type": "int", "in_set": [0]}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["n_query_tokens", "n_docs", "dim", "scores", "ranking", "top_doc", "top_score", "self_maxsim", "variant_beats_partial"]},
+    {"path": "$.n_query_tokens", "type": "int", "in_set": [4]},
+    {"path": "$.n_docs", "type": "int", "in_set": [5]},
+    {"path": "$.dim", "type": "int", "in_set": [16]},
+    {"path": "$.self_maxsim", "type": "float", "in_range": [3.999, 4.001]},
+    {"path": "$.scores.doc-exact", "type": "float", "in_range": [3.999, 4.001]},
+    {"path": "$.scores.doc-superset", "type": "float", "in_range": [3.999, 4.001]},
+    {"path": "$.scores.doc-namevariant", "type": "float", "in_range": [3.799, 3.801]},
+    {"path": "$.scores.doc-partial", "type": "float", "in_range": [1.999, 2.001]},
+    {"path": "$.scores.doc-unrelated", "type": "float", "in_range": [-0.001, 0.001]},
+    {"path": "$.top_doc", "type": "string", "in_set": ["doc-exact", "doc-superset"]},
+    {"path": "$.top_score", "type": "float", "in_range": [3.999, 4.001]},
+    {"path": "$.variant_beats_partial", "type": "bool", "in_set": [true]}
+  ]
+}

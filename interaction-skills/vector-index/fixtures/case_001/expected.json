@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "predicates": [
+    {"path": "$", "type": "object", "key_set_includes": ["n_vectors", "dim", "kind", "n_queries", "k", "recall_at_k", "self_retrieval_ok", "mean_top1_similarity"]},
+    {"path": "$.n_vectors", "type": "int", "in_set": [400]},
+    {"path": "$.dim", "type": "int", "in_set": [16]},
+    {"path": "$.kind", "type": "string", "in_set": ["Flat"]},
+    {"path": "$.n_queries", "type": "int", "in_set": [40]},
+    {"path": "$.k", "type": "int", "in_set": [10]},
+    {"path": "$.recall_at_k", "type": "float", "in_range": [0.99, 1.0]},
+    {"path": "$.self_retrieval_ok", "type": "bool", "in_set": [true]},
+    {"path": "$.mean_top1_similarity", "type": "float", "in_range": [0.9, 1.0001]}
+  ]
+}
