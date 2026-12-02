@@ -1,0 +1,8 @@
+{
+  "min_ram_gb": 2,
+  "min_vram_gb": 0,
+  "requires_apis": [],
+  "requires_models": [],
+  "requires_features": [],
+  "notes": "Pure stdlib JSON parse of ~80 KB of captured Plaid Sandbox responses. check-skill is hermetic: skill.run() reads only inputs/ and makes no network call. Live use (finance.py / link.py) needs httpx plus Plaid credentials in .env, but that path is not exercised by check-skill."
+}

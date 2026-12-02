@@ -1,0 +1,22 @@
+{
+  "environment": "sandbox",
+  "institution_id": "ins_109508",
+  "institution_name": "First Platypus Bank",
+  "sandbox_user": "default",
+  "initial_products": [
+    "transactions",
+    "investments",
+    "liabilities"
+  ],
+  "captured_at_utc": "2026-05-21T22:24:23.069761+00:00",
+  "captured_from": "https://sandbox.plaid.com",
+  "capture_method": "sandbox/public_token/create -> item/public_token/exchange -> item/get + institutions/get_by_id + accounts/balance/get + transactions/sync + liabilities/get + investments/holdings/get + transactions/recurring/get. All data is synthetic Plaid Sandbox data.",
+  "files": [
+    "accounts_balance.json",
+    "investments_holdings.json",
+    "item.json",
+    "liabilities.json",
+    "recurring.json",
+    "transactions_sync.json"
+  ]
+}
